@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.newlife2027.twa",
+        "sha256_cert_fingerprints": ["14:10:32:22:51:3B:B0:E0:75:C5:80:7E:9F:7E:F5:9E:F0:83:D4:85:88:3A:47:8B:CF:16:16:A5:FF:92:BC:D3"]
+      }
+    }]
