@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Planner 2027: Get focused</title>
+<meta name="claude:search" content="Un planner interattivo in italiano con viste settimana, giorno e mese. Si gestiscono task ricorrenti con checklist, un timer Pomodoro, abitudini, obiettivi, statistiche e note veloci. Stile minimale con tema chiaro e scuro, simile a un'agenda digitale.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<style type="text/tailwindcss">
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:Figtree,system-ui,sans-serif;@apply bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100}
+.card{@apply bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/70 dark:border-slate-800}
+.btn{@apply inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium bg-slate-200/70 dark:bg-slate-800 hover:brightness-95 active:scale-95 transition}
+.pri{@apply bg-indigo-600 dark:bg-indigo-500 text-white}
+.inp{@apply w-full min-w-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm}
+.ib{@apply p-1 rounded-lg hover:bg-slate-500/20}
+h2{@apply font-semibold mb-2}
+</style>
+<style>@keyframes fall{to{transform:translate(var(--x),90vh) rotate(720deg);opacity:0}}.conf{position:fixed;top:5vh;width:8px;height:12px;animation:fall 1.4s ease-in forwards;pointer-events:none;z-index:99}@media(prefers-reduced-motion:reduce){.conf{display:none}}</style>
+</head>
+<body>
+<div id="root"><p style="padding:2rem">Caricamento del planner…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.react=window.React</script>
+<script src="https://cdn.jsdelivr.net/npm/lucide-react@0.383.0/dist/umd/lucide-react.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<script>
+window.LANG='it';try{window.LANG=localStorage.getItem('uip-lang')||'it'}catch(e){}
+(function(){
+const D={};`Lun|Mon
+Mar|Tue
+Mer|Wed
+Gio|Thu
+Ven|Fri
+Sab|Sat
+Dom|Sun
+Alta|High
+Media|Medium
+Bassa|Low
+Leggera|Light
+Lavoro|Work
+Studio|Study
+Personale|Personal
+Salute|Health
+Finanze|Finance
+Urgente|Urgent
+Nuovo task|New task
+Modifica task|Edit task
+Modifica task (tutta la serie)|Edit task (whole series)
+Chiudi|Close
+Titolo (obbligatorio)|Title (required)
+Descrizione e note|Description and notes
+Data|Date
+Inizio|Start
+Durata (min)|Duration (min)
+Priorità|Priority
+Categoria|Category
+Ripetizione|Repeat
+Nessuna|None
+Ogni giorno|Every day
+Ogni settimana|Every week
+Nuova categoria|New category
+Colore|Color
+Crea|Create
+Rimuovi passo|Remove step
+Aggiungi un mini-step|Add a sub-step
+Aggiungi step|Add step
+Salva task|Save task
+Completa|Complete
+Segna da fare|Mark as to do
+Focus Pomodoro|Pomodoro focus
+Rimanda a domani|Move to tomorrow
+Duplica|Duplicate
+Modifica|Edit
+Elimina|Delete
+Cerca task o note|Search tasks or notes
+Nota:|Note:
+Nessun risultato|No results
+Guida|Guide
+Salva|Save
+Cambia tema|Change theme
+Esporta Backup (JSON)|Export backup (JSON)
+Importa Backup|Import backup
+Carica dati di esempio|Load sample data
+Settimana|Week
+Giorno|Day
+Mese|Month
+Benessere|Wellness
+Obiettivi|Goals
+Precedente|Previous
+Successivo|Next
+Oggi|Today
+Stato|Status
+: tutti|: all
+Da fare|To do
+Completati|Completed
+Aggiunta rapida: scrivi e premi Invio|Quick add: type and press Enter
+Task dettagliato|Detailed task
++ Aggiungi|+ Add
+Senza orario o fuori fascia|No time or outside hours
+Focus 25 minuti|25-minute focus
+Pausa 5 minuti|5-minute break
+Scegli un task con l’icona del timer|Pick a task with the timer icon
+Pausa|Pause
+Avvia|Start
+Azzera|Reset
+Sessioni di oggi:|Sessions today:
+. Totali:|. Total:
+Top 3 obiettivi della settimana|Top 3 goals of the week
+Obiettivo raggiunto|Goal reached
+Statistiche della settimana|Weekly statistics
+di|of
+completati (|completed (
+Abitudini|Habits
+Elimina abitudine|Delete habit
+Nuova abitudine + Invio|New habit + Enter
+Butta giù un’idea|Jot down an idea
+Salva nota|Save note
+Trasforma in task|Turn into task
+Elimina nota|Delete note
+Annulla|Cancel
+Solo questo giorno|This day only
+Tutta la serie|Whole series
+Carica esempio|Load sample
+Importa|Import
+I dati attuali verranno sostituiti da quelli di esempio.|Current data will be replaced with sample data.
+Sostituire tutti i dati con questo backup?|Replace all data with this backup?
+File non valido: scegli un backup JSON del planner|Invalid file: choose a planner JSON backup
+Download annullato o non riuscito|Download cancelled or failed
+Salvataggio non riuscito: esporta un backup|Save failed: export a backup
+Salvato in questo browser|Saved in this browser
+Salvato nel browser|Saved in browser
+Collegamento…|Connecting…
+Premi Salva per salvare online|Press Save to save online
+Salvataggio…|Saving…
+Salvato online|Saved online
+Salvataggio online non riuscito|Online save failed
+Task duplicato|Task duplicated
+Nota trasformata in task|Note turned into task
+Sessione completata. Pausa di 5 minuti.|Session complete. 5-minute break.
+Pausa finita. Si riparte.|Break over. Back to work.
+Acqua bevuta|Water intake
+bicchieri (|glasses (
++1 bicchiere|+1 glass
++ bottiglia 500 ml|+ 500 ml bottle
+Obiettivo|Goal
+Sonno|Sleep
+Ore dormite|Hours slept
+Qualità|Quality
+Scegli|Choose
+Ottima|Great
+Buona|Good
+Scarsa|Poor
+Media della settimana:|Weekly average:
+nessun dato|no data
+Registro attività fisica|Activity log
+Attività|Activity
+Palestra|Gym
+Corsa|Running
+Camminata|Walking
+Bici|Cycling
+Nuoto|Swimming
+Sport|Sport
+Altro|Other
+Minuti|Minutes
+Intensità|Intensity
+Note: distanza, sensazioni, record|Notes: distance, feelings, records
+Registra attività|Log activity
+Settimana:|Week:
+minuti in|minutes over
+giorni|days
+Elimina attività|Delete activity
+Routine di allenamento:|Workout routine:
+Si ripete ogni settimana. Cambia giorno con le frecce in alto.|Repeats weekly. Change day with the arrows above.
+Elimina esercizio|Delete exercise
+Registra allenamento (45 min)|Log workout (45 min)
+Copia da un altro giorno|Copy from another day
+Copia la routine di un altro giorno|Copy another day’s routine
+Esercizio (es. Squat)|Exercise (e.g. Squat)
+Serie|Sets
+Ripetizioni|Reps
+Aggiungi esercizio|Add exercise
+Routine mattutina|Morning routine
+Routine serale|Evening routine
+Niente telefono appena sveglio|No phone right after waking
+10 minuti di movimento|10 minutes of movement
+Preparare il giorno dopo|Prepare for tomorrow
+Schermi spenti|Screens off
+Nuovo passo + Invio|New step + Enter
+Salute/Fitness|Health/Fitness
+Lavoro/Studio|Work/Study
+Crescita personale|Personal growth
+Obiettivi 2027 per trimestre|2027 goals by quarter
+Nuovo traguardo|New milestone
+Area|Area
+Trimestre|Quarter
+Aggiungi obiettivo|Add goal
+Elimina obiettivo|Delete goal
+Revisione della settimana|Weekly review
+Cosa è andato bene?|What went well?
+Cosa migliorare?|What to improve?
+Priorità della prossima settimana|Next week’s priorities
+Peso|Weight
+Vuoi perdere peso? Puoi annotare qui il tuo peso.|Want to lose weight? You can note your weight here.
+Attiva registro peso|Turn on weight log
+Nascondi|Hide
+Peso in kg|Weight in kg
+Registra peso|Log weight
+Massimo 2 registrazioni al giorno.|Maximum 2 entries per day.
+Elimina peso|Delete weight
+Ultime registrazioni|Latest entries
+Passo|Step
+Salta|Skip
+Indietro|Back
+Avanti|Next
+Inizia|Get started
+Benvenuto nel tuo planner|Welcome to your planner
+Ci sono già dati di esempio per fare pratica. In alto passi tra Settimana, Giorno e Mese; “Oggi” ti riporta alla data corrente.|Sample data is there for practice. Switch between Week, Day and Month at the top; “Today” takes you back to the current date.
+Aggiungi i task|Add tasks
+Scrivi nella barra di aggiunta rapida e premi Invio. Con “Task dettagliato” imposti orario, durata, categoria, priorità, ripetizione e mini-step.|Type in the quick add bar and press Enter. “Detailed task” sets time, duration, category, priority, repeat and sub-steps.
+Gestiscili con un tocco|Manage them in a tap
+Il cerchio completa il task. Le icone sotto avviano il timer, lo rimandano a domani, lo duplicano, lo modificano o lo eliminano.|The circle completes a task. The icons below start the timer, move it to tomorrow, duplicate, edit or delete it.
+Resta concentrato|Stay focused
+Nel pannello laterale (in basso sugli schermi più piccoli) trovi Pomodoro, Top 3 obiettivi, statistiche, abitudini e Brain dump. La freccia accanto a una nota la trasforma in task.|The side panel (below on small screens) holds Pomodoro, Top 3 goals, statistics, habits and Brain dump. The arrow next to a note turns it into a task.
+Benessere e obiettivi|Wellness and goals
+In “Benessere” segni acqua, sonno, attività fisica e routine. In “Obiettivi” trovi i traguardi 2027 e la revisione settimanale.|“Wellness” tracks water, sleep, activity and routines. “Goals” holds your 2027 milestones and weekly review.
+Proteggi i tuoi dati|Protect your data
+Le modifiche si salvano da sole; accanto a “Salva” vedi se sono online o solo in questo browser. Il backup JSON resta una copia facoltativa.|Changes save automatically; next to “Save” you see whether they are online or only in this browser. The JSON backup is an optional copy.`.split('\n').forEach(l=>{const [a,b]=l.split('|');D[a]=b});
+const R=[[/^Obiettivo (\d)$/,'Goal $1'],[/^Spostato a /,'Moved to '],[/^Aggiunto a /,'Added to '],[/^Focus avviato su /,'Focus started on '],[/^Eliminare (.*) e il suo storico\?$/,'Delete $1 and its history?'],[/^Eliminare (.*)\?$/,'Delete $1?'],[/ ore$/,' hours']];
+const tr=s=>{if(typeof s!=='string'||window.LANG!=='en')return s;const k=s.trim();if(Object.prototype.hasOwnProperty.call(D,k))return s.replace(k,()=>D[k]);for(const [a,b] of R)if(a.test(s))return s.replace(a,b);return s};
+window.tr=tr;
+const ce=React.createElement;
+React.createElement=(type,props,...ch)=>{
+ if(type==='option'&&props?.value===undefined)props={...props,value:ch.join('')};
+ if(typeof type==='string'&&props){props={...props};for(const k of ['placeholder','aria-label','title'])if(props[k])props[k]=tr(props[k])}
+ return ce(type,props,...(typeof type==='string'?ch.map(tr):ch));
+};
+})();
+</script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef}=React;
+const {ChevronLeft,ChevronRight,Plus,Search,Sun,Moon,Trash2,Copy,Pencil,ArrowRight,Play,Pause,RotateCcw,Check,Flame,Download,Upload,Sparkles,Timer,X,Repeat}=LucideReact;
+const KEY='uip-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>new Date(s+'T12:00:00');
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>(parse(s).getDay()+6)%7;
+const monday=s=>add(s,-dow(s));
+const week=s=>[0,1,2,3,4,5,6].map(i=>add(monday(s),i));
+const fmt=(s,o)=>parse(s).toLocaleDateString(window.LANG==='en'?'en-GB':'it-IT',o);
+const DN=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+const PR={alta:['Alta','text-rose-600 dark:text-rose-400'],media:['Media','text-amber-600 dark:text-amber-400'],bassa:['Bassa','text-slate-500']};
+const occurs=(t,d)=>!t.skip?.[d]&&d>=t.date&&(t.repeat==='daily'||(t.repeat==='weekly'?t.days.includes(dow(d)):d===t.date));
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const blank=date=>({id:uid(),title:'',note:'',date,time:'',dur:30,cat:'',pr:'media',repeat:'none',days:[dow(date)],subs:[],done:{},subDone:{},skip:{}});
+
+function sample(){
+ const t=iso(new Date()),m=monday(t);
+ const mk=(o)=>({...blank(o.date||t),...o});
+ return {
+  cats:[['lav','Lavoro','#4f6df5'],['stu','Studio','#8b5cf6'],['per','Personale','#0d9488'],['sal','Salute','#16a34a'],['fin','Finanze','#ca8a04'],['urg','Urgente','#e11d48']].map(([id,name,color])=>({id,name,color})),
+  tasks:[
+   mk({title:'Pianificare le priorità',cat:'lav',time:'09:00',dur:45,pr:'alta',subs:[{id:'a',text:'Controllare le email'},{id:'b',text:'Scegliere 3 priorità'}]}),
+   mk({title:'Palestra',cat:'sal',time:'18:30',dur:60,date:m,repeat:'weekly',days:[0,3]}),
+   mk({title:'Studio di inglese',cat:'stu',time:'14:00',dur:60,date:m,repeat:'daily'}),
+   mk({title:'Pagare la bolletta',cat:'fin',pr:'alta',date:add(t,1),note:'Controllare la scadenza'}),
+   mk({title:'Spesa della settimana',cat:'per',time:'11:00',date:add(t,2),pr:'bassa'}),
+   mk({title:'Rivedere il budget 2027',cat:'urg',time:'16:00',pr:'alta'})],
+  habits:[['Bere 2 L d’acqua',3],['Leggere 20 min',2],['Allenamento',1]].map(([name,n])=>({id:uid(),name,log:Object.fromEntries(Array.from({length:n},(_,i)=>[add(t,-i-1),true]))})),
+  goals:{[m]:[{text:'Impostare il planner 2027',done:false},{text:'Allenarmi 2 volte',done:false},{text:'',done:false}]},
+  notes:[{id:uid(),text:'Idea: revisione settimanale la domenica sera'}],sessions:{}
+ };
+}
+const valid=d=>d&&['cats','tasks','habits','notes'].every(k=>Array.isArray(d[k]));
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))return d}catch(e){}return sample()}
+
+function confetti(){
+ for(let i=0;i<36;i++){const e=document.createElement('i');e.className='conf';e.style.left=30+Math.random()*40+'vw';e.style.background=['#4f6df5','#16a34a','#f59e0b','#e11d48'][i%4];e.style.setProperty('--x',(Math.random()*300-150)+'px');e.style.animationDelay=Math.random()*.2+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
+}
+const Bar=({v,color='#4f6df5'})=><div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div className="h-full rounded-full transition-all duration-700" style={{width:v+'%',background:color}}/></div>;
+
+let audio;
+function beep(){try{[0,.25,.5].forEach(x=>{const o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=880;g.gain.value=.15;o.start(audio.currentTime+x);o.stop(audio.currentTime+x+.15)})}catch(e){}}
+
+function Editor({init,cats,isNew,onSave,onClose,addCat}){
+ const [t,setT]=useState(init),[sub,setSub]=useState(''),[nc,setNc]=useState(''),[col,setCol]=useState('#f97316');
+ const set=(k,v)=>setT(p=>({...p,[k]:v}));
+ const addSub=()=>{if(sub.trim()){set('subs',[...t.subs,{id:uid(),text:sub.trim()}]);setSub('')}};
+ const save=()=>{if(!t.title.trim()||!t.date||(t.repeat==='weekly'&&!t.days.length))return;onSave({...t,dur:Math.max(5,+t.dur||30),subs:sub.trim()?[...t.subs,{id:uid(),text:sub.trim()}]:t.subs})};
+ return <div className="fixed inset-0 z-50 bg-black/50 grid place-items-center p-3" onKeyDown={e=>e.key==='Escape'&&onClose()}>
+  <div className="card w-full max-w-lg max-h-full overflow-auto space-y-3">
+   <div className="flex justify-between"><h2>{isNew?'Nuovo task':'Modifica task'+(init.repeat!=='none'?' (tutta la serie)':'')}</h2><button className="ib" aria-label="Chiudi" onClick={onClose}><X size={18}/></button></div>
+   <input autoFocus className="inp" placeholder="Titolo (obbligatorio)" value={t.title} onChange={e=>set('title',e.target.value)} onKeyDown={e=>e.key==='Enter'&&save()}/>
+   <textarea className="inp" rows="2" placeholder="Descrizione e note" value={t.note} onChange={e=>set('note',e.target.value)}/>
+   <div className="grid grid-cols-2 gap-2 text-xs">
+    <label>Data<input type="date" className="inp" value={t.date} onChange={e=>set('date',e.target.value)}/></label>
+    <label>Inizio<input type="time" className="inp" value={t.time} onChange={e=>set('time',e.target.value)}/></label>
+    <label>Durata (min)<input type="number" min="5" step="5" className="inp" value={t.dur} onChange={e=>set('dur',e.target.value)}/></label>
+    <label>Priorità<select className="inp" value={t.pr} onChange={e=>set('pr',e.target.value)}>{Object.entries(PR).map(([k,v])=><option key={k} value={k}>{v[0]}</option>)}</select></label>
+    <label>Categoria<select className="inp" value={t.cat} onChange={e=>set('cat',e.target.value)}>{cats.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+    <label>Ripetizione<select className="inp" value={t.repeat} onChange={e=>set('repeat',e.target.value)}><option value="none">Nessuna</option><option value="daily">Ogni giorno</option><option value="weekly">Ogni settimana</option></select></label>
+   </div>
+   {t.repeat==='weekly'&&<div className="flex flex-wrap gap-1">{DN.map((d,i)=><button key={d} className={'btn '+(t.days.includes(i)?'pri':'')} onClick={()=>set('days',t.days.includes(i)?t.days.filter(x=>x!==i):[...t.days,i])}>{d}</button>)}</div>}
+   <div className="flex gap-2"><input className="inp" placeholder="Nuova categoria" value={nc} onChange={e=>setNc(e.target.value)}/><input type="color" aria-label="Colore" value={col} onChange={e=>setCol(e.target.value)}/><button className="btn" onClick={()=>{if(nc.trim()){const id=uid();addCat({id,name:nc.trim(),color:col});set('cat',id);setNc('')}}}>Crea</button></div>
+   {t.subs.map(s=><div key={s.id} className="flex gap-2"><input className="inp" value={s.text} onChange={e=>set('subs',t.subs.map(x=>x.id===s.id?{...x,text:e.target.value}:x))}/><button className="ib" aria-label="Rimuovi passo" onClick={()=>set('subs',t.subs.filter(x=>x.id!==s.id))}><X size={16}/></button></div>)}
+   <div className="flex gap-2"><input className="inp" placeholder="Aggiungi un mini-step" value={sub} onChange={e=>setSub(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addSub()}/><button className="btn" aria-label="Aggiungi step" onClick={addSub}><Plus size={16}/></button></div>
+   <button className="btn pri w-full justify-center" onClick={save}>Salva task</button>
+  </div>
+ </div>;
+}
+
+const STEPS=[
+ ['Benvenuto nel tuo planner','Ci sono già dati di esempio per fare pratica. In alto passi tra Settimana, Giorno e Mese; “Oggi” ti riporta alla data corrente.'],
+ ['Aggiungi i task','Scrivi nella barra di aggiunta rapida e premi Invio. Con “Task dettagliato” imposti orario, durata, categoria, priorità, ripetizione e mini-step.'],
+ ['Gestiscili con un tocco','Il cerchio completa il task. Le icone sotto avviano il timer, lo rimandano a domani, lo duplicano, lo modificano o lo eliminano.'],
+ ['Resta concentrato','Nel pannello laterale (in basso sugli schermi più piccoli) trovi Pomodoro, Top 3 obiettivi, statistiche, abitudini e Brain dump. La freccia accanto a una nota la trasforma in task.'],
+ ['Benessere e obiettivi','In \u201cBenessere\u201d segni acqua, sonno, attività fisica e routine. In \u201cObiettivi\u201d trovi i traguardi 2027 e la revisione settimanale.'],
+ ['Proteggi i tuoi dati','Le modifiche si salvano da sole; accanto a “Salva” vedi se sono online o solo in questo browser. Il backup JSON resta una copia facoltativa.']
+];
+function Tutorial({onClose}){
+ const [i,setI]=useState(0),last=i===STEPS.length-1;
+ return <div role="dialog" aria-modal="true" aria-label="Tutorial" className="fixed inset-0 z-50 bg-black/50 grid place-items-center p-4" onKeyDown={e=>e.key==='Escape'&&onClose()}>
+  <div className="card w-full max-w-sm">
+   <p className="text-xs opacity-60 mb-1">Passo {i+1} di {STEPS.length}</p>
+   <h2 className="text-lg">{STEPS[i][0]}</h2>
+   <p className="text-sm mb-3 min-h-[5rem]">{STEPS[i][1]}</p>
+   <Bar v={(i+1)*100/STEPS.length}/>
+   <div className="flex gap-2 mt-3"><button className="btn mr-auto" onClick={onClose}>Salta</button>{i>0&&<button className="btn" onClick={()=>setI(i-1)}>Indietro</button>}<button autoFocus className="btn pri" onClick={()=>last?onClose():setI(i+1)}>{last?'Inizia':'Avanti'}</button></div>
+  </div>
+ </div>;
+}
+
+const DAILY={m:['Routine mattutina',['Niente telefono appena sveglio','10 minuti di movimento']],s:['Routine serale',['Preparare il giorno dopo','Schermi spenti']]};
+const AREAS=['Salute/Fitness','Lavoro/Studio','Crescita personale','Finanze'];
+
+function Weight({data,setData,cur}){
+ const [kg,setKg]=useState('');
+ const list=data.weights?.[cur]||[],full=list.length>=2,future=cur>iso(new Date());
+ const put=(d,fn)=>setData(x=>({...x,weights:{...x.weights,[d]:fn(x.weights?.[d]||[])}}));
+ const save=()=>{const v=+kg;if(v>0&&v<500){put(cur,l=>l.length<2?[...l,{id:uid(),kg:v,time:new Date().toTimeString().slice(0,5)}]:l);setKg('')}};
+ const recent=Object.keys(data.weights||{}).sort().reverse().flatMap(d=>data.weights[d].map(e=>({...e,d}))).slice(0,8);
+ if(!data.showWeight)return <div className="card"><h2>Peso</h2><p className="text-sm mb-2">Vuoi perdere peso? Puoi annotare qui il tuo peso.</p><button className="btn" onClick={()=>setData(d=>({...d,showWeight:true}))}>Attiva registro peso</button></div>;
+ return <div className="card space-y-2"><div className="flex justify-between"><h2>Peso</h2><button className="ib text-xs" onClick={()=>setData(d=>({...d,showWeight:false}))}>Nascondi</button></div>
+  <div className="flex gap-2"><input type="number" step="0.1" min="1" className="inp" placeholder="Peso in kg" disabled={full||future} value={kg} onChange={e=>setKg(e.target.value)} onKeyDown={e=>e.key==='Enter'&&save()}/><button className="btn pri whitespace-nowrap disabled:opacity-40" disabled={full||future} onClick={save}>Registra peso</button></div>
+  <p className="text-xs opacity-60">Massimo 2 registrazioni al giorno.</p>
+  {recent.length>0&&<p className="text-sm font-semibold">Ultime registrazioni</p>}
+  {recent.map(e=><div key={e.id} className="flex gap-2 text-sm"><span className="mr-auto">{fmt(e.d,{day:'numeric',month:'short'})}, {e.time}: <b>{e.kg} kg</b></span><button className="ib" aria-label="Elimina peso" onClick={()=>put(e.d,l=>l.filter(x=>x.id!==e.id))}><X size={14}/></button></div>)}
+ </div>;
+}
+
+function Wellness({data,setData,cur}){
+ const days=week(cur),wd=dow(cur);
+ const [a,setA]=useState({type:'Palestra',min:45,level:'Media',note:''}),[ex,setEx]=useState({name:'',sets:3,reps:10,kg:''}),[step,setStep]=useState({m:'',s:''});
+ const put=(k,fn,def={})=>setData(d=>({...d,[k]:fn(d[k]??def)}));
+ const water=data.water||{},glasses=water[cur]||0,goal=data.waterGoal||8;
+ const drink=n=>{const v=Math.max(0,glasses+n);if(n>0&&v===goal)confetti();put('water',w=>({...w,[cur]:v}))};
+ const acts=data.acts||[],wActs=acts.filter(x=>days.includes(x.date));
+ const logAct=o=>{put('acts',l=>[{id:uid(),date:cur,...o},...l],[]);confetti()};
+ const list=data.routines?.[wd]||[],done=data.exDone?.[cur]||[],nDone=list.filter(x=>done.includes(x.id)).length;
+ const setList=fn=>put('routines',r=>({...r,[wd]:fn(r[wd]||[])}));
+ const flip=(k,id)=>put(k,o=>{const l=o[cur]||[];return{...o,[cur]:l.includes(id)?l.filter(i=>i!==id):[...l,id]}});
+ const addEx=()=>{if(ex.name.trim()){setList(l=>[...l,{...ex,id:uid()}]);setEx({...ex,name:''})}};
+ const sl=data.sleep?.[cur]||{h:'',q:''},setSl=o=>put('sleep',s=>({...s,[cur]:{...sl,...o}}));
+ const nights=days.map(d=>+data.sleep?.[d]?.h).filter(Boolean);
+ const daily=data.daily||Object.fromEntries(Object.entries(DAILY).map(([k,v])=>[k,v[1].map((text,i)=>({id:k+i,text}))]));
+ const opt=l=>l.map(x=><option key={x}>{x}</option>);
+ return <div className="grid md:grid-cols-2 gap-4 items-start">
+  <div className="card"><h2>Acqua bevuta</h2>
+   <p className="text-4xl font-extrabold">{glasses}<span className="text-base font-medium opacity-60"> / {goal} bicchieri ({(glasses*.25).toFixed(2)} L)</span></p>
+   <div className="my-2"><Bar v={Math.min(100,glasses/goal*100)} color="#0ea5e9"/></div>
+   <div className="flex gap-2 items-center flex-wrap"><button className="btn pri" onClick={()=>drink(1)}>+1 bicchiere</button><button className="btn" onClick={()=>drink(2)}>+ bottiglia 500 ml</button><button className="btn" onClick={()=>drink(-1)}>-1</button><label className="text-xs ml-auto">Obiettivo <input type="number" min="1" className="inp !w-16" value={goal} onChange={e=>setData(d=>({...d,waterGoal:Math.max(1,+e.target.value||1)}))}/></label></div>
+   <div className="flex gap-1 mt-3 text-center text-xs">{days.map((d,i)=><div key={d} className={'flex-1 rounded-lg py-1 '+((water[d]||0)>=goal?'bg-sky-500 text-white':'bg-slate-100 dark:bg-slate-800')}>{DN[i]}<br/><b>{water[d]||0}</b></div>)}</div></div>
+  <Weight data={data} setData={setData} cur={cur}/>
+  <div className="card"><h2>Sonno</h2>
+   <div className="grid grid-cols-2 gap-2 text-xs"><label>Ore dormite<input type="number" min="0" max="24" step="0.5" className="inp" value={sl.h} onChange={e=>setSl({h:e.target.value})}/></label><label>Qualità<select className="inp" value={sl.q} onChange={e=>setSl({q:e.target.value})}><option value="">Scegli</option>{opt(['Ottima','Buona','Scarsa'])}</select></label></div>
+   <p className="text-sm mt-2">Media della settimana: {nights.length?(nights.reduce((x,y)=>x+y,0)/nights.length).toFixed(1)+' ore':'nessun dato'}</p></div>
+  <div className="card space-y-2"><h2>Registro attività fisica</h2>
+   <div className="grid grid-cols-3 gap-2"><select aria-label="Attività" className="inp" value={a.type} onChange={e=>setA({...a,type:e.target.value})}>{opt(['Palestra','Corsa','Camminata','Bici','Nuoto','Yoga','Sport','Altro'])}</select><input type="number" min="1" aria-label="Minuti" className="inp" value={a.min} onChange={e=>setA({...a,min:e.target.value})}/><select aria-label="Intensità" className="inp" value={a.level} onChange={e=>setA({...a,level:e.target.value})}>{opt(['Leggera','Media','Alta'])}</select></div>
+   <input className="inp" placeholder="Note: distanza, sensazioni, record" value={a.note} onChange={e=>setA({...a,note:e.target.value})}/>
+   <button className="btn pri" onClick={()=>{if(+a.min>0){logAct({...a,min:+a.min});setA({...a,note:''})}}}>Registra attività</button>
+   <p className="text-sm">Settimana: {wActs.reduce((s,x)=>s+x.min,0)} minuti in {new Set(wActs.map(x=>x.date)).size} giorni</p>
+   {wActs.sort((x,y)=>y.date.localeCompare(x.date)).map(x=><div key={x.id} className="flex gap-2 text-sm border-t border-slate-200 dark:border-slate-800 pt-1"><span className="mr-auto">{fmt(x.date,{weekday:'short',day:'numeric'})}: <b>{x.type}</b>, {x.min} min, {x.level} {x.note}</span><button className="ib" aria-label="Elimina attività" onClick={()=>put('acts',l=>l.filter(y=>y.id!==x.id),[])}><X size={14}/></button></div>)}</div>
+  <div className="card space-y-2"><h2>Routine di allenamento: {fmt(cur,{weekday:'long'})}</h2>
+   <p className="text-xs opacity-60">Si ripete ogni settimana. Cambia giorno con le frecce in alto.</p>
+   {list.map(x=><div key={x.id} className="flex gap-2 items-center text-sm"><input type="checkbox" aria-label={x.name} checked={done.includes(x.id)} onChange={()=>flip('exDone',x.id)}/><span className={'mr-auto '+(done.includes(x.id)?'line-through opacity-50':'')}>{x.name}: {x.sets} × {x.reps}{x.kg&&', '+x.kg+' kg'}</span><button className="ib" aria-label="Elimina esercizio" onClick={()=>setList(l=>l.filter(y=>y.id!==x.id))}><X size={14}/></button></div>)}
+   {list.length>0?<><Bar v={nDone/list.length*100} color="#16a34a"/><button className="btn" onClick={()=>logAct({type:'Palestra',min:45,level:'Media',note:`Routine: ${nDone}/${list.length} esercizi`})}>Registra allenamento (45 min)</button></>:<select aria-label="Copia da un altro giorno" className="inp" value="" onChange={e=>{const src=data.routines[e.target.value];setList(()=>src.map(x=>({...x,id:uid()})))}}><option value="">Copia la routine di un altro giorno</option>{DN.map((n,i)=>data.routines?.[i]?.length?<option key={n} value={i}>{n}</option>:null)}</select>}
+   <input className="inp" placeholder="Esercizio (es. Squat)" value={ex.name} onChange={e=>setEx({...ex,name:e.target.value})} onKeyDown={e=>e.key==='Enter'&&addEx()}/>
+   <div className="flex gap-2 items-end text-xs">{[['sets','Serie'],['reps','Ripetizioni'],['kg','Kg']].map(([k,n])=><label key={k} className="min-w-0">{n}<input type="number" min="0" className="inp" value={ex[k]} onChange={e=>setEx({...ex,[k]:e.target.value})}/></label>)}<button className="btn pri" aria-label="Aggiungi esercizio" onClick={addEx}><Plus size={16}/></button></div></div>
+  {Object.entries(DAILY).map(([k,[title]])=><div key={k} className="card"><h2>{title}</h2>
+   {daily[k].map(x=><div key={x.id} className="flex gap-2 text-sm py-1"><input type="checkbox" aria-label={x.text} checked={!!data.dailyDone?.[cur]?.includes(x.id)} onChange={()=>flip('dailyDone',x.id)}/><span className="mr-auto">{x.text}</span><button className="ib" aria-label="Elimina passo" onClick={()=>put('daily',o=>({...o,[k]:o[k].filter(y=>y.id!==x.id)}),daily)}><X size={14}/></button></div>)}
+   <input className="inp mt-1" placeholder="Nuovo passo + Invio" value={step[k]} onChange={e=>setStep({...step,[k]:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'&&step[k].trim()){put('daily',o=>({...o,[k]:[...o[k],{id:uid(),text:step[k].trim()}]}),daily);setStep({...step,[k]:''})}}}/></div>)}
+ </div>;
+}
+
+function Year({data,setData,cur}){
+ const [g,setG]=useState({text:'',area:AREAS[0],q:1});
+ const list=data.annual||[],wk=monday(cur),rev=data.reviews?.[wk]||{};
+ const put=fn=>setData(d=>({...d,annual:fn(d.annual||[])}));
+ return <div className="space-y-4">
+  <div className="card space-y-2"><h2>Obiettivi 2027 per trimestre</h2>
+   <div className="flex flex-wrap gap-2"><input className="inp" placeholder="Nuovo traguardo" value={g.text} onChange={e=>setG({...g,text:e.target.value})}/><select aria-label="Area" className="inp !w-auto" value={g.area} onChange={e=>setG({...g,area:e.target.value})}>{AREAS.map(x=><option key={x}>{x}</option>)}</select><select aria-label="Trimestre" className="inp !w-auto" value={g.q} onChange={e=>setG({...g,q:+e.target.value})}>{[1,2,3,4].map(x=><option key={x} value={x}>T{x}</option>)}</select><button className="btn pri" onClick={()=>{if(g.text.trim()){put(l=>[...l,{...g,id:uid()}]);setG({...g,text:''})}}}>Aggiungi obiettivo</button></div>
+   {AREAS.map(area=>{const l=list.filter(x=>x.area===area).sort((x,y)=>x.q-y.q),n=l.filter(x=>x.done).length;return <div key={area}><p className="text-sm font-semibold my-1">{area} ({n}/{l.length})</p><Bar v={l.length?n/l.length*100:0}/>{l.map(x=><div key={x.id} className="flex gap-2 text-sm py-1"><input type="checkbox" aria-label={x.text} checked={!!x.done} onChange={()=>{if(!x.done)confetti();put(a=>a.map(y=>y.id===x.id?{...y,done:!y.done}:y))}}/><span className="mr-auto">T{x.q}: {x.text}</span><button className="ib" aria-label="Elimina obiettivo" onClick={()=>put(a=>a.filter(y=>y.id!==x.id))}><X size={14}/></button></div>)}</div>})}</div>
+  <div className="card space-y-2"><h2>Revisione della settimana</h2>{[['good','Cosa è andato bene?'],['better','Cosa migliorare?'],['next','Priorità della prossima settimana']].map(([k,n])=><label key={k} className="block text-sm">{n}<textarea className="inp" rows="2" value={rev[k]||''} onChange={e=>{const v=e.target.value;setData(d=>({...d,reviews:{...d.reviews,[wk]:{...rev,[k]:v}}}))}}/></label>)}</div>
+ </div>;
+}
+
+function App(){
+ const [data,setData]=useState(load);
+ const [dark,setDark]=useState(()=>{try{const v=localStorage.getItem(KEY+'-dark');if(v)return v==='1'}catch(e){}return matchMedia('(prefers-color-scheme: dark)').matches});
+ const today=iso(new Date());
+ const [view,setView]=useState('week'),[cur,setCur]=useState(today),[q,setQ]=useState(''),[f,setF]=useState({cat:'',pr:'',st:''});
+ const [edit,setEdit]=useState(null),[quick,setQuick]=useState(''),[note,setNote]=useState(''),[habit,setHabit]=useState('');
+ const [ask,setAsk]=useState(null),[msg,setMsg]=useState(''),[saver,setSaver]=useState(null);
+ const [pomo,setPomo]=useState({phase:'focus',left:1500,end:null,task:''});
+ const file=useRef();
+ const [lang,setLang]=useState(window.LANG);
+ window.LANG=lang;document.documentElement.lang=lang;
+ const switchLang=()=>{const l=lang==='it'?'en':'it';setLang(l);try{localStorage.setItem('uip-lang',l)}catch(e){}};
+ const [sync,setSync]=useState('local'),[cloud,setCloud]=useState(null);
+ const latest=useRef(data),sent=useRef(new Set()),last=useRef(''),chain=useRef(Promise.resolve());
+ latest.current=data;
+ useEffect(()=>{let stop,off=false;(async()=>{try{
+   const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');
+   if(off||!db||!user)return;
+   setSync('loading');
+   const ref=db.doc('data/users/'+await user.id()+'/planner');
+   let first=true;
+   stop=ref.onSnapshot(s=>{
+     if(s.metadata?.fromCache||s.metadata?.hasPendingWrites)return;
+     if(s.exists){const j=s.data().json;if(!sent.current.has(j)){try{const d=JSON.parse(j);if(valid(d)){sent.current.add(j);last.current=j;setData(d)}}catch(e){}}}
+     if(first){first=false;if(!s.exists)last.current=JSON.stringify(latest.current);setCloud(ref);setSync(s.exists?'saved':'new')}
+   },()=>setSync('error'));
+ }catch(e){setSync('error')}})();return()=>{off=true;stop&&stop()}},[]);
+ const saveCloud=ref=>{chain.current=chain.current.then(async()=>{const j=JSON.stringify(latest.current);setSync('saving');sent.current.add(j);try{await ref.set({json:j});last.current=j;setSync('saved')}catch(e){sent.current.delete(j);setSync('error')}})};
+ useEffect(()=>{if(!cloud||JSON.stringify(data)===last.current)return;const x=setTimeout(()=>saveCloud(cloud),800);return()=>clearTimeout(x)},[data,cloud]);
+ const saveNow=()=>{if(cloud){saveCloud(cloud);return}try{localStorage.setItem(KEY,JSON.stringify(data));setMsg('Salvato in questo browser')}catch(e){setMsg('Salvataggio non riuscito: esporta un backup')}};
+ const SYNC={local:'Salvato nel browser',loading:'Collegamento…',new:'Premi Salva per salvare online',saving:'Salvataggio…',saved:'Salvato online',error:'Salvataggio online non riuscito'};
+ const [tut,setTut]=useState(()=>{try{return !localStorage.getItem(KEY+'-tut')}catch(e){return true}});
+ const closeTut=()=>{setTut(false);try{localStorage.setItem(KEY+'-tut','1')}catch(e){}};
+ useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){setMsg('Salvataggio non riuscito: esporta un backup')}},[data]);
+ useEffect(()=>{document.documentElement.classList.toggle('dark',dark);document.documentElement.style.colorScheme=dark?'dark':'light';try{localStorage.setItem(KEY+'-dark',dark?'1':'0')}catch(e){}},[dark]);
+ useEffect(()=>{window.claude?.use?.('downloads').then(setSaver)},[]);
+ useEffect(()=>{if(!msg)return;const x=setTimeout(()=>setMsg(''),5000);return()=>clearTimeout(x)},[msg]);
+ useEffect(()=>{if(!pomo.end)return;const x=setInterval(()=>{
+   const left=Math.max(0,Math.round((pomo.end-Date.now())/1000));
+   if(left>0)return setPomo(p=>({...p,left}));
+   clearInterval(x);beep();const focus=pomo.phase==='focus';
+   if(focus){confetti();setData(d=>({...d,sessions:{...d.sessions,[iso(new Date())]:(d.sessions?.[iso(new Date())]||0)+1}}))}
+   setMsg(focus?'Sessione completata. Pausa di 5 minuti.':'Pausa finita. Si riparte.');
+   setPomo(p=>({...p,phase:focus?'break':'focus',left:focus?300:1500,end:null}));
+  },250);return()=>clearInterval(x)},[pomo.end]);
+
+ const up=(k,v)=>setData(d=>({...d,[k]:typeof v==='function'?v(d[k]):v}));
+ const upTask=(id,fn)=>up('tasks',l=>l.map(t=>t.id===id?fn(t):t));
+ const cat=id=>data.cats.find(c=>c.id===id)||data.cats[0]||{name:'',color:'#888'};
+ const on=d=>data.tasks.filter(t=>occurs(t,d)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+ const shown=d=>on(d).filter(t=>(!f.cat||t.cat===f.cat)&&(!f.pr||t.pr===f.pr)&&(!f.st||(f.st==='done')===!!t.done[d]));
+ const create=(o={})=>setEdit({isNew:true,t:{...blank(cur),cat:data.cats[0]?.id,...o}});
+ const toggle=(t,d)=>{if(!t.done[d])confetti();upTask(t.id,x=>({...x,done:{...x.done,[d]:!x.done[d]}}))};
+ const single=(t,d)=>({...t,id:uid(),date:d,repeat:'none',skip:{},done:{[d]:!!t.done[t.from]},subDone:{[d]:t.subDone[t.from]||[]},from:undefined});
+ const postpone=(t,d)=>{const n=add(d,1);up('tasks',l=>t.repeat==='none'?l.map(x=>x.id===t.id?{...x,date:n,done:{},subDone:{[n]:x.subDone[d]||[]}}:x):[...l.map(x=>x.id===t.id?{...x,skip:{...x.skip,[d]:true}}:x),{...single({...t,from:d},n),done:{}}]);setMsg('Spostato a '+fmt(n,{weekday:'long',day:'numeric'}))};
+ const dup=(t,d)=>{up('tasks',l=>[...l,{...single({...t,from:d},d),title:t.title+' (copia)',done:{}}]);setMsg('Task duplicato')};
+ const del=(t,d)=>setAsk({text:`Eliminare “${t.title}”?`,opts:[...(t.repeat!=='none'?[['Solo questo giorno',()=>upTask(t.id,x=>({...x,skip:{...x.skip,[d]:true}}))]]:[]),[t.repeat!=='none'?'Tutta la serie':'Elimina',()=>up('tasks',l=>l.filter(x=>x.id!==t.id))]]});
+ const focusOn=t=>{setPomo({phase:'focus',left:1500,end:Date.now()+1500000,task:t.title});try{audio=audio||new AudioContext();audio.resume()}catch(e){}setMsg('Focus avviato su '+t.title)};
+ const go=n=>{if(view==='month'){const d=parse(cur);d.setDate(1);d.setMonth(d.getMonth()+n);setCur(iso(d))}else setCur(add(cur,view==='week'||view==='year'?7*n:n))};
+ const quickAdd=()=>{if(!quick.trim())return;up('tasks',l=>[...l,{...blank(cur),title:quick.trim(),cat:f.cat||data.cats[0]?.id}]);setQuick('');setMsg('Aggiunto a '+fmt(cur,{day:'numeric',month:'long'}))};
+ const exportData=async()=>{try{await saver.save({filename:`planner-backup-${today}.json`,data:JSON.stringify(data,null,2)})}catch(e){setMsg('Download annullato o non riuscito')}};
+ const importData=async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;try{const d=JSON.parse(await x.text());if(!valid(d))throw 0;setAsk({text:'Sostituire tutti i dati con questo backup?',opts:[['Importa',()=>setData({goals:{},sessions:{},...d})]]})}catch(err){setMsg('File non valido: scegli un backup JSON del planner')}};
+
+ const card=(t,d,compact)=>{const c=cat(t.cat),done=!!t.done[d],sd=t.subDone[d]||[];
+  return <div key={t.id} className="rounded-xl p-2 border-l-4 bg-slate-50 dark:bg-slate-800/70 text-sm" style={{borderColor:c.color}}>
+   <div className="flex gap-2 items-start"><button aria-label={done?'Segna da fare':'Completa'} onClick={()=>toggle(t,d)} className={'mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 grid place-items-center transition '+(done?'bg-emerald-500 border-emerald-500 text-white scale-110':'border-slate-400')}>{done&&<Check size={12}/>}</button>
+    <div className="min-w-0 flex-1 break-words"><p className={'font-medium '+(done?'line-through opacity-50':'')}>{t.title} {t.repeat!=='none'&&<Repeat size={11} className="inline"/>}</p>
+     <p className="text-xs opacity-70">{t.time&&t.time+', '}{t.dur} min, {c.name} <b className={PR[t.pr][1]}>{PR[t.pr][0]}</b></p>
+     {!compact&&t.note&&<p className="text-xs opacity-70">{t.note}</p>}
+     {t.subs.map(s=><label key={s.id} className="flex gap-1.5 text-xs mt-1"><input type="checkbox" checked={sd.includes(s.id)} onChange={()=>upTask(t.id,x=>({...x,subDone:{...x.subDone,[d]:sd.includes(s.id)?sd.filter(i=>i!==s.id):[...sd,s.id]}}))}/><span className={sd.includes(s.id)?'line-through opacity-50':''}>{s.text}</span></label>)}
+    </div></div>
+   <div className="flex flex-wrap justify-end opacity-70">{[[Timer,'Focus Pomodoro',()=>focusOn(t)],[ArrowRight,'Rimanda a domani',()=>postpone(t,d)],[Copy,'Duplica',()=>dup(t,d)],[Pencil,'Modifica',()=>setEdit({t})],[Trash2,'Elimina',()=>del(t,d)]].map(([I,l,fn])=><button key={l} className="ib" title={l} aria-label={l} onClick={fn}><I size={14}/></button>)}</div>
+  </div>};
+
+ const days=week(cur),all=days.flatMap(d=>on(d).map(t=>({t,d}))),doneN=all.filter(x=>x.t.done[x.d]).length,pct=all.length?Math.round(doneN/all.length*100):0;
+ const hours=data.cats.map(c=>({...c,h:all.filter(x=>x.t.cat===c.id).reduce((s,x)=>s+x.t.dur,0)/60})).filter(c=>c.h);
+ const maxH=Math.max(1,...hours.map(c=>c.h));
+ const wk=monday(cur),goals=data.goals?.[wk]||[0,1,2].map(()=>({text:'',done:false}));
+ const setGoal=(i,o)=>{if(o.done)confetti();up('goals',g=>({...g,[wk]:goals.map((x,j)=>j===i?{...x,...o}:x)}))};
+ const streak=h=>{let d=h.log[today]?today:add(today,-1),n=0;while(h.log[d]){n++;d=add(d,-1)}return n};
+ const month=()=>{const first=cur.slice(0,8)+'01',start=monday(first);return Array.from({length:42},(_,i)=>add(start,i))};
+
+ // Vista giornaliera: affianca i task sovrapposti
+ const day=shown(cur),inRange=t=>t.time&&mins(t.time)>=360&&mins(t.time)<1440;
+ const lanes=[],placed=day.filter(inRange).map(t=>{const s=mins(t.time),e=s+Math.max(t.dur,30);let l=lanes.findIndex(end=>end<=s);if(l<0)l=lanes.length;lanes[l]=e;return{t,s,l}});
+ const H=112;
+ const query=q.trim().toLowerCase();
+ const found=query?data.tasks.filter(t=>(t.title+' '+t.note+' '+t.subs.map(s=>s.text).join(' ')).toLowerCase().includes(query)):[];
+ const foundNotes=query?data.notes.filter(n=>n.text.toLowerCase().includes(query)):[];
+ const nextDate=t=>{if(t.repeat==='none')return t.date;let d=today>t.date?today:t.date;for(let i=0;i<60&&!occurs(t,d);i++)d=add(d,1);return d};
+ const clock=`${String(Math.floor(pomo.left/60)).padStart(2,'0')}:${String(pomo.left%60).padStart(2,'0')}`;
+ const select=(k,label,opts)=><select aria-label={label} className="inp !w-auto" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}><option value="">{label}: tutti</option>{opts.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select>;
+
+ return <div className="max-w-[1500px] mx-auto p-3 md:p-5 space-y-4">
+  <header className="flex flex-wrap items-center gap-2">
+   <h1 className="text-2xl font-extrabold mr-auto">Ultimate Planner</h1>
+   {pomo.end&&<span className="btn pri tabular-nums"><Timer size={14}/>{clock}</span>}
+   <div className="relative w-full sm:w-72 order-last sm:order-none"><Search size={16} className="absolute left-3 top-2.5 opacity-50"/><input className="inp !pl-9" placeholder="Cerca task o note" value={q} onChange={e=>setQ(e.target.value)}/>
+    {query&&<div className="card absolute z-40 inset-x-0 top-11 max-h-72 overflow-auto !p-2 text-sm">
+     {found.map(t=><button key={t.id} className="block w-full text-left ib" onClick={()=>{setCur(nextDate(t));setView('day');setF({cat:'',pr:'',st:''});setQ('')}}>{t.title} <span className="opacity-60">{fmt(nextDate(t),{day:'numeric',month:'short'})}</span></button>)}
+     {foundNotes.map(n=><p key={n.id} className="p-1">Nota: {n.text}</p>)}
+     {!found.length&&!foundNotes.length&&<p className="p-1">Nessun risultato</p>}</div>}
+   </div>
+   <button className="btn pri" onClick={saveNow}><Check size={15}/>Salva</button><span role="status" className="text-xs opacity-70">{SYNC[sync]}</span>
+   <button className="btn" onClick={()=>setTut(true)}>Guida</button>
+   <button className="btn" onClick={switchLang}>{lang==='it'?'English':'Italiano'}</button>
+   <button className="btn" aria-label="Cambia tema" onClick={()=>setDark(!dark)}>{dark?<Sun size={16}/>:<Moon size={16}/>}</button>
+   {saver&&<button className="btn" onClick={exportData}><Download size={15}/>Esporta Backup (JSON)</button>}
+   <button className="btn" onClick={()=>file.current.click()}><Upload size={15}/>Importa Backup</button><input ref={file} type="file" accept=".json,application/json" hidden onChange={importData}/>
+   <button className="btn" onClick={()=>setAsk({text:'I dati attuali verranno sostituiti da quelli di esempio.',opts:[['Carica esempio',()=>setData(sample())]]})}><Sparkles size={15}/>Carica dati di esempio</button>
+  </header>
+
+  <div className="flex flex-wrap items-center gap-2">
+   {[['week','Settimana'],['day','Giorno'],['month','Mese'],['fit','Benessere'],['year','Obiettivi']].map(([v,n])=><button key={v} className={'btn '+(view===v?'pri':'')} onClick={()=>setView(v)}>{n}</button>)}
+   <button className="btn" aria-label="Precedente" onClick={()=>go(-1)}><ChevronLeft size={16}/></button><button className="btn" onClick={()=>setCur(today)}>Oggi</button><button className="btn" aria-label="Successivo" onClick={()=>go(1)}><ChevronRight size={16}/></button>
+   <b className="capitalize mr-auto">{view==='week'||view==='year'?`${fmt(days[0],{day:'numeric',month:'short'})} – ${fmt(days[6],{day:'numeric',month:'short',year:'numeric'})}`:fmt(cur,view!=='month'?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{month:'long',year:'numeric'})}</b>
+   {['week','day','month'].includes(view)&&<>{select('cat','Categoria',data.cats.map(c=>[c.id,c.name]))}{select('pr','Priorità',Object.entries(PR).map(([k,v])=>[k,v[0]]))}{select('st','Stato',[['todo','Da fare'],['done','Completati']])}</>}
+  </div>
+  {['week','day','month'].includes(view)&&<div className="flex gap-2"><input className="inp" placeholder="Aggiunta rapida: scrivi e premi Invio" value={quick} onChange={e=>setQuick(e.target.value)} onKeyDown={e=>e.key==='Enter'&&quickAdd()}/><button className="btn pri whitespace-nowrap" onClick={()=>create({title:quick})}><Plus size={16}/>Task dettagliato</button></div>}
+
+  <div className="grid xl:grid-cols-[1fr_330px] gap-4 items-start">
+   <main className="min-w-0">
+    {view==='fit'&&<Wellness data={data} setData={setData} cur={cur}/>}
+    {view==='year'&&<Year data={data} setData={setData} cur={cur}/>}
+    {view==='week'&&<div className="overflow-x-auto pb-2"><div className="grid grid-cols-7 gap-2 min-w-[1050px]">{days.map((d,i)=><section key={d} className={'card !p-2 space-y-2 min-h-[300px] '+(d===today?'ring-2 ring-indigo-500':'')}>
+      <button className="font-semibold w-full text-left ib" onClick={()=>{setCur(d);setView('day')}}>{DN[i]} {parse(d).getDate()}</button>
+      {shown(d).map(t=>card(t,d,true))}
+      <button className="ib w-full text-xs opacity-60" onClick={()=>create({date:d,days:[i]})}>+ Aggiungi</button></section>)}</div></div>}
+    {view==='day'&&<div className="card space-y-3">
+      {day.filter(t=>!inRange(t)).length>0&&<div><h2>Senza orario o fuori fascia</h2><div className="grid sm:grid-cols-2 gap-2">{day.filter(t=>!inRange(t)).map(t=>card(t,cur))}</div></div>}
+      <div className="relative" style={{height:18*H}}>
+       {Array.from({length:18},(_,i)=>i+6).map(h=><button key={h} className="absolute inset-x-0 text-left text-xs opacity-60 border-t border-slate-300 dark:border-slate-700" style={{top:(h-6)*H,height:H}} onClick={()=>create({time:String(h).padStart(2,'0')+':00'})}><span className="absolute top-1">{String(h).padStart(2,'0')}:00</span></button>)}
+       <div className="absolute inset-y-0 left-12 right-0 pointer-events-none">{placed.map(({t,s,l})=><div key={t.id} className="absolute overflow-auto pointer-events-auto bg-white dark:bg-slate-900 rounded-xl p-0.5" style={{top:(s-360)/60*H,height:Math.max(96,t.dur/60*H),left:l*100/lanes.length+'%',width:100/lanes.length+'%'}}>{card(t,cur,true)}</div>)}</div>
+      </div></div>}
+    {view==='month'&&<div className="card !p-2 grid grid-cols-7 gap-1">{DN.map(d=><b key={d} className="text-xs text-center">{d}</b>)}
+      {month().map(d=>{const l=shown(d);return <button key={d} onClick={()=>{setCur(d);setView('day')}} className={'min-h-[76px] rounded-xl p-1 text-left align-top flex flex-col bg-slate-50 dark:bg-slate-800/50 '+(d.slice(0,7)!==cur.slice(0,7)?'opacity-35 ':'')+(d===today?'ring-2 ring-indigo-500':'')}>
+       <span className="text-xs font-semibold">{parse(d).getDate()}</span><span className="flex flex-wrap gap-1 mt-1">{l.slice(0,8).map(t=><i key={t.id} title={t.title} className={'w-2 h-2 rounded-full '+(t.done[d]?'opacity-30':'')} style={{background:cat(t.cat).color}}/>)}</span>{l.length>0&&<span className="text-[10px] mt-auto opacity-60">{l.length} task</span>}</button>})}</div>}
+   </main>
+
+   <aside className="grid md:grid-cols-2 xl:grid-cols-1 gap-4">
+    <div className="card text-center"><h2>{pomo.phase==='focus'?'Focus 25 minuti':'Pausa 5 minuti'}</h2>
+     <p className="text-5xl font-extrabold tabular-nums">{clock}</p><p className="text-sm my-1 opacity-70">{pomo.task||'Scegli un task con l’icona del timer'}</p>
+     <Bar v={100-pomo.left/(pomo.phase==='focus'?15:3)}/>
+     <div className="flex justify-center gap-2 mt-3"><button className="btn pri" onClick={()=>{if(!pomo.end){try{audio=audio||new AudioContext();audio.resume()}catch(e){}}setPomo(p=>({...p,end:p.end?null:Date.now()+p.left*1000}))}}>{pomo.end?<Pause size={15}/>:<Play size={15}/>}{pomo.end?'Pausa':'Avvia'}</button><button className="btn" aria-label="Azzera" onClick={()=>setPomo({phase:'focus',left:1500,end:null,task:''})}><RotateCcw size={15}/></button></div>
+     <p className="text-xs mt-2">Sessioni di oggi: {data.sessions?.[today]||0}. Totali: {Object.values(data.sessions||{}).reduce((a,b)=>a+b,0)}</p></div>
+    <div className="card"><h2>Top 3 obiettivi della settimana</h2>{goals.map((g,i)=><div key={i} className="flex gap-2 mb-2 items-center"><input type="checkbox" aria-label="Obiettivo raggiunto" checked={g.done} onChange={e=>setGoal(i,{done:e.target.checked})}/><input className={'inp '+(g.done?'line-through opacity-60':'')} placeholder={'Obiettivo '+(i+1)} value={g.text} onChange={e=>setGoal(i,{text:e.target.value})}/></div>)}</div>
+    <div className="card"><h2>Statistiche della settimana</h2><p className="text-sm mb-1">{doneN} di {all.length} completati ({pct}%)</p><Bar v={pct} color="#10b981"/>
+     <div className="flex items-end gap-1 h-16 my-3">{days.map((d,i)=>{const l=on(d),p=l.length?l.filter(t=>t.done[d]).length/l.length*100:0;return <div key={d} className="flex-1 h-full flex flex-col justify-end text-center text-[10px]" title={Math.round(p)+'%'}><div className="rounded bg-indigo-500 transition-all" style={{height:Math.max(3,p*.75)+'%'}}/>{DN[i]}</div>})}</div>
+     {hours.map(c=><div key={c.id} className="text-xs mb-2"><div className="flex justify-between"><span>{c.name}</span><span>{c.h.toFixed(1)} h</span></div><Bar v={c.h/maxH*100} color={c.color}/></div>)}</div>
+    <div className="card"><h2>Abitudini</h2>{data.habits.map(h=><div key={h.id} className="mb-3"><div className="flex items-center gap-1 text-sm"><span className="mr-auto">{h.name}</span><Flame size={14} className="text-orange-500"/><b>{streak(h)}</b><button className="ib" aria-label="Elimina abitudine" onClick={()=>setAsk({text:`Eliminare “${h.name}” e il suo storico?`,opts:[['Elimina',()=>up('habits',l=>l.filter(x=>x.id!==h.id))]]})}><Trash2 size={13}/></button></div>
+      <div className="grid grid-cols-7 gap-1 mt-1">{days.map((d,i)=><button key={d} disabled={d>today} aria-pressed={!!h.log[d]} aria-label={h.name+' '+d} onClick={()=>up('habits',l=>l.map(x=>x.id===h.id?{...x,log:{...x.log,[d]:!x.log[d]}}:x))} className={'h-8 rounded-lg text-[10px] transition active:scale-90 disabled:opacity-30 '+(h.log[d]?'bg-emerald-500 text-white':'bg-slate-200 dark:bg-slate-800')}>{window.tr(DN[i])[0]}</button>)}</div></div>)}
+     <input className="inp" placeholder="Nuova abitudine + Invio" value={habit} onChange={e=>setHabit(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&habit.trim()){up('habits',l=>[...l,{id:uid(),name:habit.trim(),log:{}}]);setHabit('')}}}/></div>
+    <div className="card"><h2>Brain dump</h2><textarea className="inp" rows="2" placeholder="Butta giù un’idea" value={note} onChange={e=>setNote(e.target.value)}/><button className="btn my-2" onClick={()=>{if(note.trim()){up('notes',l=>[{id:uid(),text:note.trim()},...l]);setNote('')}}}>Salva nota</button>
+     {data.notes.map(n=><div key={n.id} className="flex gap-1 text-sm py-1 border-t border-slate-200 dark:border-slate-800"><span className="mr-auto break-words min-w-0 whitespace-pre-wrap">{n.text}</span><button className="ib" title="Trasforma in task" aria-label="Trasforma in task" onClick={()=>{up('tasks',l=>[...l,{...blank(cur),title:n.text,cat:data.cats[0]?.id}]);up('notes',l=>l.filter(x=>x.id!==n.id));setMsg('Nota trasformata in task')}}><ArrowRight size={15}/></button><button className="ib" aria-label="Elimina nota" onClick={()=>up('notes',l=>l.filter(x=>x.id!==n.id))}><X size={15}/></button></div>)}</div>
+   </aside>
+  </div>
+
+  {tut&&<Tutorial onClose={closeTut}/>}
+  {edit&&<Editor init={edit.t} isNew={edit.isNew} cats={data.cats} addCat={c=>up('cats',l=>[...l,c])} onClose={()=>setEdit(null)} onSave={t=>{up('tasks',l=>edit.isNew?[...l,t]:l.map(x=>x.id===t.id?t:x));setEdit(null);setCur(t.date)}}/>}
+  {ask&&<div className="fixed inset-0 z-50 bg-black/50 grid place-items-center p-4"><div className="card max-w-sm"><p className="mb-3">{ask.text}</p><div className="flex flex-wrap gap-2"><button className="btn" autoFocus onClick={()=>setAsk(null)}>Annulla</button>{ask.opts.map(([n,fn])=><button key={n} className="btn pri" onClick={()=>{fn();setAsk(null)}}>{n}</button>)}</div></div></div>}
+  {msg&&<div role="status" className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50" style={{paddingBottom:'calc(env(safe-area-inset-bottom, 0px) + 1rem)'}}><div className="rounded-xl px-4 py-3 text-sm bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-lg whitespace-nowrap">{msg}</div></div>}
+ </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
